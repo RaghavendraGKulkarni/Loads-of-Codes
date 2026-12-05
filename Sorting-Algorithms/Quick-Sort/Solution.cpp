@@ -3,6 +3,94 @@
 #include<fstream>
 using namespace std;
 
+// Define the pivot selection strategy
+#define pivotStrategy medianElement
+
+#if !defined(pivotStrategy) || (pivotStrategy == medianElement)
+    #include<queue>
+    #include<vector>
+#endif
+
+/*
+Name        : selectPivot()
+Description : Selects the pivot element for quickselect
+Arguments   : The array, the left bound and the right bound, in that order
+Return      : The pivot element
+*/
+int selectPivot(int arr[], int low, int high) {
+    
+    #if !defined(pivotStrategy) || (pivotStrategy == medianElement)
+        priority_queue<int> left;
+        priority_queue<int, vector<int>, greater<int>> right;
+        int median = arr[low];
+        
+        // Loop through the array to find the median
+        for(int i = low + 1; i <= high; i++) {
+
+            // If number less than median, add it to left
+            if(arr[i] < median) {
+                left.push(arr[i]);
+                if(i % 2 == 1) {
+                    right.push(median);
+                    median = (left.top() + right.top())/2;
+                }
+                else {
+                    median = left.top();
+                    left.pop();
+                }
+            }
+
+            // If number greater than median, add it to right
+            else {
+                right.push(arr[i]);
+                if(i % 2 == 1) {
+                    left.push(median);
+                    median = (left.top() + right.top())/2;
+                }
+                else {
+                    median = right.top();
+                    right.pop();
+                }
+            }
+        }
+
+        // Find the array index of the median element
+        int result = low;
+        for(int i = low; i <= high; i++) {
+            if(arr[i] == median) {
+                result = i;
+                break;
+            }
+        }
+        
+        // Return the median index
+        return result;
+    #endif
+
+    #if pivotStrategy == firstElement
+        // Return the first element as the pivot
+        return low;
+    #endif
+
+    #if pivotStrategy == lastElement
+        // Return the last element as the pivot
+        return high;
+    #endif
+
+    #if pivotStrategy == middleElement
+        // Calculate the middle index and return the element at that index
+        int mid = low + (high - low) / 2;
+        return mid;
+    #endif
+
+    #if pivotStrategy == randomElement
+        // Seed the random number generator and select a random index between low and high
+        srand(time(0));
+        int randomIndex = low + rand() % (high - low + 1);
+        return randomIndex;
+    #endif
+}
+
 /*
 Name        : partition()
 Description : Partitions the array into two subarrays by finding a pivot point
@@ -11,11 +99,9 @@ Return      : The index of the pivot partition
 */
 int partition(int arr[], int low, int high) {
     
-    // Initialize the required local variables
+    int pivotIndex = selectPivot(arr, low, high);
+    swap(arr[pivotIndex], arr[high]);
     int pivot = low - 1;
-
-    // Swap the first and last element of the subarray
-    swap(arr[low], arr[high]);
 
     // Traverse the subarray to find the pivot point
     for(int i = low; i < high; i++) {

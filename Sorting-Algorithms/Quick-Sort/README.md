@@ -9,4 +9,5 @@
 ## Time Complexity:
 * O(n log n) on average and O(n^2) on worst case
 ## Space Complexity:
-* O(1)
+* O(n) for median element pivot strategy
+* O(1) for every other strategy

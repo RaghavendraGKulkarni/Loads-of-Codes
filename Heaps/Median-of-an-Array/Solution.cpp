@@ -7,56 +7,45 @@ using namespace std;
 
 /*
 Name        : median()
-Description : Computes the median of every prefix subarray
+Description : Computes the median of an unsorted array
 Arguments   : An array of integers and a positive integer denoting the size of the array, in that order
-Return      : A vector of n elements denoting the median of n prefix subarrays
+Return      : A double denoting the median of the array
 */
-vector<double> median(int arr[], int n) {
+double median(int arr[], int n) {
 
     // Initialize the required local variables
     priority_queue<int> left;
     priority_queue<int, vector<int>, greater<int>> right;
-    double median;
-    vector<double> result;
+    double result = arr[0];
     
-    // Loop through the array to find the medians
-    for(int i = 0; i < n; i++) {
+    // Loop through the array to find the median
+    for(int i = 1; i < n; i++) {
 
-        // If first element, initialize it as median
-        if(i == 0)
-            median = arr[i];
-
-        else {
-
-            // If number less than median, add it to left
-            if(arr[i] < median) {
-                left.push(arr[i]);
-                if(i % 2 == 1) {
-                    right.push(median);
-                    median = (left.top() + right.top())/2.0;
-                }
-                else {
-                    median = left.top();
-                    left.pop();
-                }
+        // If number less than median, add it to left
+        if(arr[i] < result) {
+            left.push(arr[i]);
+            if(i % 2 == 1) {
+                right.push(result);
+                result = (left.top() + right.top())/2.0;
             }
-
-            // If number greater than median, add it to right
             else {
-                right.push(arr[i]);
-                if(i % 2 == 1) {
-                    left.push(median);
-                    median = (left.top() + right.top())/2.0;
-                }
-                else {
-                    median = right.top();
-                    right.pop();
-                }
+                result = left.top();
+                left.pop();
             }
         }
 
-        // Record the median
-        result.push_back(median);
+        // If number greater than median, add it to right
+        else {
+            right.push(arr[i]);
+            if(i % 2 == 1) {
+                left.push(result);
+                result = (left.top() + right.top())/2.0;
+            }
+            else {
+                result = right.top();
+                right.pop();
+            }
+        }
     }
 
     // Return the result
@@ -89,16 +78,15 @@ int main() {
     // Close the input file
     input.close();
 
-    // Call the subroutine to find the medians
-    vector<double> result = median(arr, n);
+    // Call the subroutine to find the median of the array
+    double result = median(arr, n);
 
     // Open the output file
     ofstream output;
     output.open("Output.txt");
 
     // Write the output to the output file
-    for(int i = 0; i < result.size(); i++)
-        (i == 0) ? (output << result[i]) : (output << endl << result[i]);
+    output << result;
     
     // Delete the array, close the output file and return
     delete[] arr;
